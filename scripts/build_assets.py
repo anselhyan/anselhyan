@@ -164,6 +164,35 @@ def diamond(x: float, y: float, r: float, fill: str, stroke: str = "none", sw: f
             f'fill="{fill}" stroke="{stroke}" stroke-width="{sw}"{extra}/>')
 
 
+# --------------------------------------------------------------------------- halftone
+def halftone(src: Path, x: float, y: float, w: float, h: float, x_from: float, x_to: float,
+             cell: float = 6.0, color: str = "#c9a45c") -> str:
+    """Gold dot-matrix rendering of the portrait between x_from and x_to (banner px).
+    Dots grow with brightness and fade in where the colour image fades out."""
+    from PIL import Image
+    im = Image.open(src).convert("RGBA")
+    sx, sy = im.width / w, im.height / h
+    px = im.load()
+    dots = []
+    yy = y + cell / 2
+    while yy < y + h:
+        xx = x_from + cell / 2
+        while xx < x_to:
+            ix, iy = int((xx - x) * sx), int((yy - y) * sy)
+            if 0 <= ix < im.width and 0 <= iy < im.height:
+                r_, g_, b_, a_ = px[ix, iy]
+                if a_ > 140:
+                    lum = (0.3 * r_ + 0.59 * g_ + 0.11 * b_) / 255
+                    k = 1 - (xx - x_from) / (x_to - x_from)          # 1 at left edge -> 0 at right
+                    rad = cell * 0.5 * (0.22 + 0.78 * lum)
+                    op = (0.25 + 0.75 * k) * (0.35 + 0.65 * lum)
+                    if rad > 0.6 and op > 0.08:
+                        dots.append(f'<circle cx="{xx:.0f}" cy="{yy:.0f}" r="{rad:.1f}" fill-opacity="{op:.2f}"/>')
+            xx += cell
+        yy += cell
+    return f'<g fill="{color}">' + "".join(dots) + "</g>"
+
+
 # --------------------------------------------------------------------------- banner
 def banner(data: dict) -> str:
     t = THEMES["dark"]
@@ -212,7 +241,13 @@ def banner(data: dict) -> str:
         # fine architectural lines behind the figure
         '<g stroke="#c9a45c" stroke-opacity=".10"><path d="M840 0 V440"/><path d="M1190 0 V440"/>'
         '<circle cx="1012" cy="210" r="190" fill="none"/><circle cx="1012" cy="210" r="232" fill="none" stroke-opacity=".05"/></g>'
-        f'<g class="fig"><image href="data:image/webp;base64,{img}" x="772" y="22" width="440" height="441" filter="url(#grade)"/></g>'
+        '<mask id="dissolve"><rect width="1280" height="440" fill="url(#dm)"/></mask>'
+        '<linearGradient id="dm" x1="860" x2="985" y1="0" y2="0" gradientUnits="userSpaceOnUse">'
+        '<stop offset="0" stop-color="#000"/><stop offset="1" stop-color="#fff"/></linearGradient>'
+        f'<g class="fig"><image href="data:image/webp;base64,{img}" x="772" y="22" width="440" height="441" filter="url(#grade)" mask="url(#dissolve)"/></g>'
+        + '<g class="dots">' + halftone(ROOT / 'assets' / 'src' / 'axel-o6-bust.webp', 772, 22, 440, 441, 800, 985) + '</g>' +
+        '<g class="ring" fill="none" stroke="#c9a45c"><circle cx="1004" cy="176" r="176" stroke-opacity=".22" stroke-dasharray="1 7"/>'
+        '<path d="M1004 0 v10 M1180 176 h-10 M1004 352 v-10 M828 176 h10" stroke-opacity=".45"/></g>'
         '<rect x="740" width="540" height="440" fill="url(#shade)"/>'
         '<rect width="1280" height="440" fill="url(#fadeL)"/>'
         '<rect width="1280" height="440" fill="url(#fadeR)"/>'
@@ -243,6 +278,8 @@ def banner(data: dict) -> str:
     style = (
         ".in{animation:up 1.4s cubic-bezier(.2,.7,.2,1) both}.in2{animation:up 1.6s cubic-bezier(.2,.7,.2,1) .15s both}"
         ".in3{animation:up 1.6s cubic-bezier(.2,.7,.2,1) .35s both}.fig{animation:fig 2.2s ease-out both}"
+        ".ring{transform-origin:1004px 176px;animation:spin 120s linear infinite}.dots{animation:dots 7s ease-in-out infinite}"
+        "@keyframes spin{to{transform:rotate(360deg)}}@keyframes dots{50%{opacity:.78}}"
         "@keyframes up{from{opacity:.25;transform:translateY(6px)}to{opacity:1;transform:none}}"
         "@keyframes fig{from{opacity:.4}to{opacity:1}}"
     )
@@ -431,6 +468,46 @@ def stack_panel(t: dict, groups: list[dict]) -> str:
     return svg(w, int(h), "Toolkit: " + "; ".join(f'{g["group"]}: {", ".join(g["items"])}' for g in groups), body, fn)
 
 
+# --------------------------------------------------------------------------- toolkit icons
+def _ink(hexv: str, t: dict) -> str:
+    """Brand colour, swapped for theme ink when the brand colour is near black/white."""
+    r, g, b = (int(hexv[i:i + 2], 16) for i in (0, 2, 4))
+    lum = (0.3 * r + 0.59 * g + 0.11 * b) / 255
+    if lum < 0.18 or lum > 0.92:
+        return t["text"]
+    dark = t["bg0"].lower() < "#5"          # dark theme backgrounds start with #0-#4
+    if dark and lum < 0.45:                 # lift deep brand colours on black
+        r, g, b = (int(c + (255 - c) * 0.35) for c in (r, g, b))
+    elif not dark and lum > 0.62:           # deepen pale brand colours on cream
+        r, g, b = (int(c * 0.72) for c in (r, g, b))
+    return f"#{r:02x}{g:02x}{b:02x}"
+
+
+def toolkit_panel(t: dict, groups: list[dict], icons: dict) -> str:
+    fn = Fonts()
+    w = 900
+    cols, pad, gap = 2, 48, 28
+    colw = (w - pad * 2 - gap) / cols
+    tile, tgap = 50, 10
+    body, y, row_h = "", 46, 104
+    for i, g in enumerate(groups):
+        cx = pad + (i % cols) * (colw + gap)
+        cy = y + (i // cols) * row_h
+        body += text(fn, cx, cy + 12, g["group"], "text", 600, 11.5, t["accent"], spacing=2.5)
+        for k, slug in enumerate(g["icons"]):
+            ic = icons[slug]
+            tx, ty = cx + k * (tile + tgap), cy + 26
+            body += (
+                f'<g><title>{e(ic["title"])}</title>'
+                f'<rect x="{tx:.0f}" y="{ty:.0f}" width="{tile}" height="{tile}" rx="12" fill="{t["chip"]}" stroke="{t["chipline"]}"/>'
+                f'<g transform="translate({tx + 13:.0f} {ty + 13:.0f}) scale({24/24})">'
+                f'<path d="{ic["path"]}" fill="{_ink(ic["hex"], t)}"/></g></g>'
+            )
+    h = y + ((len(groups) + cols - 1) // cols) * row_h + 10
+    names = "; ".join(f'{g["group"].title()}: ' + ", ".join(icons[s]["title"] for s in g["icons"]) for g in groups)
+    return svg(w, h, "Toolkit — " + names, card_bg(t, w, h, "tk") + body, fn)
+
+
 # --------------------------------------------------------------------------- interests
 ICONS = {
     "ai": '<rect x="-13" y="-13" width="26" height="26" rx="5"/><rect x="-6" y="-6" width="12" height="12" rx="2"/>'
@@ -515,6 +592,7 @@ def footer(t: dict) -> str:
 
 def main() -> None:
     data = json.loads((ROOT / "data" / "profile.json").read_text(encoding="utf-8"))
+    icons = json.loads((ROOT / "data" / "icons.json").read_text(encoding="utf-8"))["icons"]
     OUT.mkdir(parents=True, exist_ok=True)
     files: dict[str, str] = {}
     for name, t in THEMES.items():
@@ -524,7 +602,7 @@ def main() -> None:
         files[f"journey-{name}.svg"] = journey(t, data["journey"])
         for p in data["projects"]:
             files[f'project-{p["id"]}-{name}.svg'] = project_card(t, p)
-        files[f"stack-{name}.svg"] = stack_panel(t, data["stack"])
+        files[f"stack-{name}.svg"] = toolkit_panel(t, data["toolkit"], icons)
         files[f"interests-{name}.svg"] = interests_panel(t, data["interests"])
         for link in data["links"]:
             files[f'btn-{link["id"]}-{name}.svg'] = button(t, link)

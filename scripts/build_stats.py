@@ -29,6 +29,12 @@ query($login: String!) {
     createdAt
     repositories(privacy: PUBLIC, ownerAffiliations: OWNER, isFork: false) { totalCount }
     contributionsCollection {
+      totalCommitContributions
+      totalPullRequestContributions
+      totalIssueContributions
+      totalPullRequestReviewContributions
+      totalRepositoryContributions
+      restrictedContributionsCount
       contributionCalendar {
         totalContributions
         weeks { contributionDays { date contributionCount } }
@@ -50,6 +56,35 @@ def fetch(login: str, token: str) -> dict:
     if payload.get("errors") or not payload.get("data", {}).get("user"):
         raise SystemExit(f"GraphQL error: {payload.get('errors')}")
     return payload["data"]["user"]
+
+
+MONTHS = "Jan Feb Mar Apr May Jun Jul Aug Sep Oct Nov Dec".split()
+
+
+def _months(days: list[dict]) -> list[tuple[str, int]]:
+    agg: dict[str, int] = {}
+    for d in days:
+        agg[d["date"][:7]] = agg.get(d["date"][:7], 0) + d["contributionCount"]
+    keys = sorted(agg)[-12:]
+    return [(MONTHS[int(k[5:7]) - 1], agg[k]) for k in keys]
+
+
+def _weekdays(days: list[dict]) -> list[int]:
+    out = [0] * 7  # Mon..Sun
+    for d in days:
+        out[date.fromisoformat(d["date"]).weekday()] += d["contributionCount"]
+    return out
+
+
+def _mix(cc: dict) -> list[tuple[str, int]]:
+    return [
+        ("Commits", cc["totalCommitContributions"]),
+        ("Pull requests", cc["totalPullRequestContributions"]),
+        ("Issues", cc["totalIssueContributions"]),
+        ("Reviews", cc["totalPullRequestReviewContributions"]),
+        ("New repos", cc["totalRepositoryContributions"]),
+        ("Private work", cc["restrictedContributionsCount"]),
+    ]
 
 
 def summarize(user: dict) -> dict:
@@ -82,14 +117,33 @@ def summarize(user: dict) -> dict:
         repos=user["repositories"]["totalCount"],
         since=user["createdAt"][:4],
         weeks=weeks[-26:],
+        months=_months(days),
+        weekdays=_weekdays(days),
+        mix=_mix(user["contributionsCollection"]),
         updated=today.isoformat(),
     )
 
 
+def _smooth(pts: list[tuple[float, float]], lo: float = -1e9, hi: float = 1e9) -> str:
+    """Catmull-Rom spline through the points, as cubic Bezier segments."""
+    d = f"M{pts[0][0]:.1f} {pts[0][1]:.1f}"
+    for i in range(len(pts) - 1):
+        p0 = pts[i - 1] if i else pts[i]
+        p1, p2 = pts[i], pts[i + 1]
+        p3 = pts[i + 2] if i + 2 < len(pts) else p2
+        c1 = (p1[0] + (p2[0] - p0[0]) / 6, p1[1] + (p2[1] - p0[1]) / 6)
+        c2 = (p2[0] - (p3[0] - p1[0]) / 6, p2[1] - (p3[1] - p1[1]) / 6)
+        c1 = (c1[0], min(max(c1[1], lo), hi))  # keep the curve inside the plot (no dip below zero)
+        c2 = (c2[0], min(max(c2[1], lo), hi))
+        d += f" C{c1[0]:.1f} {c1[1]:.1f} {c2[0]:.1f} {c2[1]:.1f} {p2[0]:.1f} {p2[1]:.1f}"
+    return d
+
+
 def card(t: dict, s: dict) -> str:
     fn = Fonts()
-    w, h = 900, 256
+    w, h = 900, 640
     body = card_bg(t, w, h, "st")
+    # --- row 1: headline numbers
     tiles = [
         (f'{s["total"]:,}', "contributions"),
         (str(s["active"]), "active days"),
@@ -101,26 +155,78 @@ def card(t: dict, s: dict) -> str:
     for i, (v, label) in enumerate(tiles):
         x = 48 + i * tw
         if i:
-            body += f'<path d="M{x:.0f} 50 V112" stroke="{t["line"]}"/>'
-        body += text(fn, x + tw / 2, 88, v, "display", 600, 34, t["text"], anchor="middle")
-        body += text(fn, x + tw / 2, 112, label.upper(), "text", 600, 10.5, t["muted"], spacing=1.8, anchor="middle")
-    weeks = s["weeks"] or [0]
-    peak = max(weeks) or 1
-    bx0, bx1, by = 48, w - 48, 214
-    bw = (bx1 - bx0) / len(weeks)
-    body += text(fn, 48, 148, "LAST 12 MONTHS  ·  WEEKLY, LAST 26 WEEKS", "text", 600, 10.5, t["accent"], spacing=2.2)
-    body += text(fn, w - 48, 148, f'ON GITHUB SINCE {s["since"]}  ·  UPDATED {s["updated"]}', "text", 500, 10.5,
+            body += f'<path d="M{x:.0f} 46 V108" stroke="{t["line"]}"/>'
+        body += text(fn, x + tw / 2, 86, v, "display", 600, 34, t["text"], anchor="middle")
+        body += text(fn, x + tw / 2, 110, label.upper(), "text", 600, 10.5, t["muted"], spacing=1.8, anchor="middle")
+    body += f'<path d="M48 134 H{w-48}" stroke="{t["line"]}"/>'
+
+    # --- row 2: monthly area chart
+    months = s["months"] or [("", 0)]
+    body += text(fn, 48, 168, "CONTRIBUTION ACTIVITY  ·  LAST 12 MONTHS", "text", 600, 11, t["accent"], spacing=2.2)
+    x0, x1, y0, y1 = 64, w - 64, 196, 330
+    peak = max(v for _, v in months) or 1
+    step = (x1 - x0) / max(len(months) - 1, 1)
+    pts = [(x0 + i * step, y1 - (y1 - y0) * v / peak) for i, (_, v) in enumerate(months)]
+    for gy in (y0, (y0 + y1) / 2, y1):
+        body += f'<path d="M{x0} {gy:.0f} H{x1}" stroke="{t["line"]}" stroke-dasharray="{"0" if gy == y1 else "2 6"}"/>'
+    body += text(fn, x0 - 8, y0 + 4, str(peak), "text", 500, 10, t["dim"], anchor="end")
+    line = _smooth(pts, y0, y1)
+    body += (
+        f'<defs><linearGradient id="area" x1="0" y1="{y0}" x2="0" y2="{y1}" gradientUnits="userSpaceOnUse">'
+        f'<stop offset="0" stop-color="{t["accent"]}" stop-opacity=".38"/><stop offset="1" stop-color="{t["accent"]}" stop-opacity="0"/>'
+        f'</linearGradient></defs>'
+        f'<path d="{line} L{x1} {y1} L{x0} {y1} Z" fill="url(#area)"/>'
+        f'<path class="draw" d="{line}" fill="none" stroke="{t["accent"]}" stroke-width="2.2" stroke-linejoin="round" pathLength="1"/>'
+    )
+    for (px_, py_), (m, v) in zip(pts, months):
+        body += f'<circle cx="{px_:.1f}" cy="{py_:.1f}" r="{3.2 if v else 2.2}" fill="{t["bg0"]}" stroke="{t["accent"]}" stroke-width="1.6"/>'
+        body += text(fn, px_, y1 + 22, m.upper(), "text", 600, 9.5, t["dim"], spacing=1.2, anchor="middle")
+    body += f'<path d="M48 376 H{w-48}" stroke="{t["line"]}"/>'
+
+    # --- row 3 left: weekday bars
+    body += text(fn, 48, 410, "MOST ACTIVE DAYS", "text", 600, 11, t["accent"], spacing=2.2)
+    wd = s["weekdays"]
+    wpeak = max(wd) or 1
+    bx, by, bh_max, bw = 64, 580, 120, 34
+    for i, (lbl, v) in enumerate(zip("MON TUE WED THU FRI SAT SUN".split(), wd)):
+        x = bx + i * (bw + 14)
+        hh = 4 if v == 0 else 10 + (bh_max - 10) * v / wpeak
+        top = v == wpeak and v > 0
+        body += (f'<rect x="{x}" y="{by-hh:.1f}" width="{bw}" height="{hh:.1f}" rx="5" '
+                 f'fill="{t["accent"] if top else t["line2"]}" fill-opacity="{1 if top else .85}"/>')
+        body += text(fn, x + bw / 2, by + 20, lbl, "text", 600, 9.5, t["accent"] if top else t["dim"], spacing=1, anchor="middle")
+    body += f'<path d="M{w/2+8:.0f} 400 V610" stroke="{t["line"]}"/>'
+
+    # --- row 3 right: contribution mix donut
+    rx0 = w / 2 + 40
+    body += text(fn, rx0, 410, "CONTRIBUTION MIX", "text", 600, 11, t["accent"], spacing=2.2)
+    mix = [(k, v) for k, v in s["mix"] if v > 0]
+    total = sum(v for _, v in mix)
+    pal = [t["accent"], t["accent2"], t["plum"], t["ok"], t["muted"], t["dim"]]
+    ccx, ccy, r = rx0 + 78, 510, 62
+    circ = 2 * 3.14159265 * r
+    body += f'<circle cx="{ccx}" cy="{ccy}" r="{r}" fill="none" stroke="{t["line"]}" stroke-width="16"/>'
+    off = 0.0
+    for i, (k, v) in enumerate(mix):
+        seg = circ * v / total
+        body += (f'<circle cx="{ccx}" cy="{ccy}" r="{r}" fill="none" stroke="{pal[i % len(pal)]}" stroke-width="16" '
+                 f'stroke-dasharray="{max(seg - 2, 0.1):.2f} {circ:.2f}" stroke-dashoffset="{-off:.2f}" '
+                 f'transform="rotate(-90 {ccx} {ccy})"/>')
+        off += seg
+    body += text(fn, ccx, ccy + 8, str(total), "display", 600, 24, t["text"], anchor="middle")
+    ly = 470
+    for i, (k, v) in enumerate(mix or [("No public activity yet", 0)]):
+        body += f'<rect x="{ccx + 96}" y="{ly + i*26 - 9}" width="10" height="10" rx="2" fill="{pal[i % len(pal)]}"/>'
+        body += text(fn, ccx + 114, ly + i * 26, k, "text", 500, 12.5, t["text"])
+        body += text(fn, w - 56, ly + i * 26, str(v) if mix else "", "text", 600, 12.5, t["muted"], anchor="end")
+    body += text(fn, w - 48, h - 22, f'ON GITHUB SINCE {s["since"]}  ·  UPDATED {s["updated"]}', "text", 500, 9.5,
                  t["dim"], spacing=1.4, anchor="end")
-    body += f'<path d="M{bx0} {by} H{bx1}" stroke="{t["line2"]}"/>'
-    for i, v in enumerate(weeks):
-        bh = 3 if v == 0 else 6 + 44 * v / peak
-        body += (
-            f'<rect x="{bx0 + i*bw + 3:.1f}" y="{by - bh:.1f}" width="{bw - 6:.1f}" height="{bh:.1f}" rx="1.5" '
-            f'fill="{t["accent"] if v else t["line2"]}" fill-opacity="{0.4 + 0.6 * v / peak if v else 1:.2f}"/>'
-        )
     title = (f'GitHub activity: {s["total"]} contributions in the last 12 months, {s["active"]} active days, '
              f'current streak {s["current"]}, best streak {s["longest"]}, {s["repos"]} public repositories')
-    return svg(w, h, title, body, fn)
+    style = (".draw{stroke-dasharray:1;stroke-dashoffset:1;animation:dr 2.4s cubic-bezier(.4,0,.2,1) .3s forwards}"
+             "@keyframes dr{to{stroke-dashoffset:0}}"
+             "@media (prefers-reduced-motion:reduce){.draw{stroke-dashoffset:0}}")
+    return svg(w, h, title, body, fn, style)
 
 
 def main() -> None:

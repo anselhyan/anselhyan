@@ -50,7 +50,7 @@ def render(repos: list[dict]) -> str:
         and r["name"].lower() != USER.lower()
     ]
     if not picks:
-        return "<sub>More public projects will appear here as they ship.</sub>"
+        return ""
     lines = ["| Project | What it is | Built with |", "| --- | --- | --- |"]
     for r in picks:
         desc = md_escape(r.get("description") or "—")
@@ -66,7 +66,8 @@ def main() -> None:
     text = README.read_text(encoding="utf-8")
     if START not in text or END not in text:
         raise SystemExit("PROJECTS markers missing from README.md")
-    block = f"{START}\n{render(fetch_repos())}\n{END}"
+    body = render(fetch_repos())
+    block = f"{START}\n{body}\n{END}" if body else f"{START}\n{END}"
     new = re.sub(re.escape(START) + r".*?" + re.escape(END), lambda _: block, text, flags=re.S)
     if new != text:
         README.write_text(new, encoding="utf-8", newline="\n")

@@ -23,13 +23,11 @@
   <img src="assets/generated/header-about-light.svg" width="100%" alt="01 — About" />
 </picture>
 
-I'm **Ansel** — a founder and builder working where design, business and technology meet.
+<p align="center">
+  Founder of <b>Aiichiro</b>. I design the product, run the business, and build the software behind it — with AI in the workflow.
+</p>
 
-I started out doing commercial graphic design, moved into digital marketing, and went on to build and run **Aiichiro**, a gaming service business. Running it end to end showed me where the real friction in a business lives — and pulled me from design into automation, and from automation into building the software myself.
-
-My approach is product-first: I define the problem, design the workflow, and build with AI-assisted development tools — learning the engineering as I ship. The goal is always the same: practical tools that people use every day.
-
-> **▸ Building** &nbsp;Aiichiro Web App &nbsp;·&nbsp; **▸ Also developing** &nbsp;Langman Education &nbsp;·&nbsp; **▸ Education** &nbsp;BINUS University
+<p align="center"><sub>▸ BUILDING &nbsp;Aiichiro Web App &nbsp;&nbsp;·&nbsp;&nbsp; ▸ ALSO &nbsp;Langman Education &nbsp;&nbsp;·&nbsp;&nbsp; ▸ EDUCATION &nbsp;BINUS University</sub></p>
 
 <br />
 
@@ -43,11 +41,6 @@ My approach is product-first: I define the problem, design the workflow, and bui
   <img src="assets/generated/journey-light.svg" width="100%" alt="Journey: Design → Marketing → Founder → Automation → Software" />
 </picture>
 
-**`01` Design** — Commercial graphic design for real clients: packaging labels, promotional materials and social media content.<br />
-**`02` Marketing** — Expanded into digital marketing: Meta Ads, branding and day-to-day business operations.<br />
-**`03` Founder** — Built and operate **Aiichiro**, a gaming service business, as a solo founder: operations, marketing, customer service and systems.<br />
-**`04` Automation** — Automated repetitive work with n8n, including Telegram-triggered WhatsApp workflows.<br />
-**`05` Software** — Now building custom business software, starting with the Aiichiro Web App.
 
 <br />
 
@@ -63,14 +56,7 @@ My approach is product-first: I define the problem, design the workflow, and bui
   </picture>
 </a>
 
-**Aiichiro Web App** is the software that runs Aiichiro day to day. It brings the whole service operation into one system instead of scattered chats and spreadsheets:
-
-- **Order workflow** — every order tracked from intake to completion, with clear status at each step
-- **Worker portal** — the service team sees their assignments, progress and earnings in one place
-- **Admin workspace** — business administration, pricing and reporting
-- **Public site & price calculator** — customers can estimate a price themselves before ordering on [aiichiro.id](https://aiichiro.id)
-
-<sub>Next.js · React · TypeScript · Tailwind CSS · Supabase · Cloudflare Workers · Vitest &nbsp;—&nbsp; the source code is private.</sub>
+<p align="center"><sub>Orders, workers and admin in one system — runs Aiichiro every day. Source private.</sub></p>
 
 <br />
 
@@ -81,10 +67,9 @@ My approach is product-first: I define the problem, design the workflow, and bui
   </picture>
 </a>
 
-**Langman Education** is a Mandarin language school offering online and offline courses. I'm developing its digital ecosystem — the [public website](https://langmaneducation.id) is live, and further learning and business tools are in development.
+<p align="center"><sub>Mandarin school — website live, more tools in development.</sub></p>
 
 <!-- PROJECTS:START -->
-<sub>More public projects will appear here as they ship.</sub>
 <!-- PROJECTS:END -->
 
 <br />
@@ -96,7 +81,7 @@ My approach is product-first: I define the problem, design the workflow, and bui
 
 <picture>
   <source media="(prefers-color-scheme: dark)" srcset="assets/generated/stack-dark.svg" />
-  <img src="assets/generated/stack-light.svg" width="100%" alt="Toolkit. Build: TypeScript, Next.js, React, Tailwind CSS, Supabase, Cloudflare, Vercel, Git and GitHub. Automate and AI: n8n, Claude Code, AI-assisted development, Python scripts. Design and growth: graphic design, branding, packaging and print, Meta Ads." />
+  <img src="assets/generated/stack-light.svg" width="100%" alt="Toolkit — Languages: TypeScript, JavaScript, Python, HTML5, CSS. Frontend: React, Next.js, Tailwind CSS. Backend and data: Supabase, PostgreSQL, Node.js, Vitest. Cloud and DevOps: Cloudflare, Vercel, GitHub, GitHub Actions, Git. Automation and AI: n8n, Claude, ElevenLabs, Ollama, WhatsApp, Telegram. Creative and growth: Blender, Meta." />
 </picture>
 
 <br />
@@ -108,7 +93,7 @@ My approach is product-first: I define the problem, design the workflow, and bui
 
 <picture>
   <source media="(prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/anselhyan/anselhyan/output/stats-dark.svg" />
-  <img src="https://raw.githubusercontent.com/anselhyan/anselhyan/output/stats-light.svg" width="100%" alt="GitHub activity: contributions, active days, streaks and public repositories, refreshed daily." />
+  <img src="https://raw.githubusercontent.com/anselhyan/anselhyan/output/stats-light.svg" width="100%" alt="GitHub activity dashboard: contributions, streaks, monthly activity chart, most active days and contribution mix, refreshed daily." />
 </picture>
 
 <picture>
@@ -116,7 +101,7 @@ My approach is product-first: I define the problem, design the workflow, and bui
   <img src="https://raw.githubusercontent.com/anselhyan/anselhyan/output/github-snake.svg" width="100%" alt="Contribution graph animation: a snake eating the contribution grid, refreshed daily." />
 </picture>
 
-<sub>Generated daily by this repository's own GitHub Actions — no third-party stats service.</sub>
+<p align="center"><sub>Refreshed daily by this repo's own GitHub Actions.</sub></p>
 
 <br />
 
