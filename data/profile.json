@@ -1,0 +1,64 @@
+{
+  "user": "anselhyan",
+  "taglines": [
+    "Design → digital business → software",
+    "Building operations software for real teams",
+    "Automating the busywork with n8n & AI tools",
+    "Product-first. Shipping and learning daily."
+  ],
+  "sections": [
+    {"slug": "about", "code": "01", "title": "About", "tag": "PROFILE"},
+    {"slug": "journey", "code": "02", "title": "Journey", "tag": "TIMELINE"},
+    {"slug": "projects", "code": "03", "title": "Projects", "tag": "BUILDS"},
+    {"slug": "stack", "code": "04", "title": "Toolkit", "tag": "STACK"},
+    {"slug": "activity", "code": "05", "title": "Activity", "tag": "TELEMETRY"},
+    {"slug": "interests", "code": "06", "title": "Interests", "tag": "SIGNALS"},
+    {"slug": "connect", "code": "07", "title": "Connect", "tag": "CHANNELS"}
+  ],
+  "journey": [
+    {"code": "01", "title": "Design", "note": "Commercial graphics"},
+    {"code": "02", "title": "Marketing", "note": "Meta Ads · branding"},
+    {"code": "03", "title": "Founder", "note": "Aiichiro operations"},
+    {"code": "04", "title": "Automation", "note": "n8n workflows"},
+    {"code": "05", "title": "Software", "note": "Business systems", "now": true}
+  ],
+  "projects": [
+    {
+      "id": "aiichiro",
+      "featured": true,
+      "label": "FEATURED · 01",
+      "name": "Aiichiro Web App",
+      "subtitle": "Operations software for a gaming service business",
+      "status": ["In production", "Source private"],
+      "tags": ["Order workflow", "Worker portal", "Admin workspace", "Price calculator"],
+      "stack": ["Next.js", "React", "TypeScript", "Supabase", "Cloudflare"]
+    },
+    {
+      "id": "langman",
+      "featured": false,
+      "label": "ALSO BUILDING · 02",
+      "name": "Langman Education",
+      "subtitle": "Digital ecosystem for a Mandarin language school",
+      "status": ["Website live", "More tools in development"],
+      "tags": [],
+      "stack": []
+    }
+  ],
+  "stack": [
+    {"group": "BUILD", "items": ["TypeScript", "Next.js", "React", "Tailwind CSS", "Supabase", "Cloudflare", "Vercel", "Git & GitHub"]},
+    {"group": "AUTOMATE & AI", "items": ["n8n", "Claude Code", "AI-assisted development", "Python scripts"]},
+    {"group": "DESIGN & GROWTH", "items": ["Graphic design", "Branding", "Packaging & print", "Meta Ads"]}
+  ],
+  "interests": [
+    {"icon": "ai", "label": "AI & emerging tech"},
+    {"icon": "game", "label": "Gaming & its businesses"},
+    {"icon": "flow", "label": "Software & automation"},
+    {"icon": "btc", "label": "Bitcoin"},
+    {"icon": "pen", "label": "Design & entrepreneurship"}
+  ],
+  "links": [
+    {"id": "github", "label": "GitHub", "url": "https://github.com/anselhyan"},
+    {"id": "aiichiro", "label": "aiichiro.id", "url": "https://aiichiro.id"},
+    {"id": "langman", "label": "langmaneducation.id", "url": "https://langmaneducation.id"}
+  ]
+}

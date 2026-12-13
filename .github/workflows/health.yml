@@ -1,0 +1,54 @@
+# Weekly: confirm the scheduled automations are healthy and keep them enabled.
+# GitHub disables scheduled workflows in public repos after 60 days without
+# repository activity; re-enabling them here prevents that silent stop.
+# A failed run here triggers GitHub's standard failure e-mail to the owner.
+name: Workflow health
+
+on:
+  schedule:
+    - cron: "0 3 * * 3" # Wednesday 10:00 WIB
+  workflow_dispatch:
+
+permissions:
+  actions: write # read run history + re-enable workflows
+  contents: read
+
+jobs:
+  health:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    env:
+      GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+      GH_REPO: ${{ github.repository }}
+    steps:
+      - name: Keep scheduled workflows enabled
+        run: |
+          for wf in refresh-assets.yml discover-projects.yml quality.yml health.yml; do
+            gh workflow enable "$wf" && echo "enabled $wf"
+          done
+
+      - name: Check latest runs and asset freshness
+        run: |
+          set -euo pipefail
+          fail=0
+          {
+            echo "## Workflow health"
+            echo "| Workflow | Last run | Result |"
+            echo "| --- | --- | --- |"
+          } >> "$GITHUB_STEP_SUMMARY"
+          for wf in refresh-assets.yml discover-projects.yml quality.yml; do
+            read -r concl created < <(gh run list --workflow "$wf" --limit 1 \
+              --json conclusion,createdAt --jq '.[0] | "\(.conclusion // "none") \(.createdAt // "-")"' || echo "none -")
+            echo "| $wf | $created | $concl |" >> "$GITHUB_STEP_SUMMARY"
+            if [ "$concl" != "success" ] && [ "$concl" != "none" ]; then
+              echo "::error::$wf last run: $concl"; fail=1
+            fi
+          done
+          last=$(gh api "repos/$GH_REPO/commits/output" --jq .commit.committer.date)
+          age=$(( ( $(date +%s) - $(date -d "$last" +%s) ) / 86400 ))
+          echo "" >> "$GITHUB_STEP_SUMMARY"
+          echo "Output branch last updated **$last** ($age day(s) ago)." >> "$GITHUB_STEP_SUMMARY"
+          if [ "$age" -gt 3 ]; then
+            echo "::error::Profile assets are $age days old"; fail=1
+          fi
+          exit $fail

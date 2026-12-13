@@ -1,0 +1,59 @@
+# Daily: regenerate the contribution snake + activity card and publish them to
+# the `output` branch (README loads them from raw.githubusercontent.com).
+# Uses only the built-in GITHUB_TOKEN; reads public profile data only.
+name: Refresh profile assets
+
+on:
+  schedule:
+    - cron: "30 17 * * *" # 00:30 WIB (UTC+7)
+  workflow_dispatch:
+
+permissions:
+  contents: write # push to the `output` branch only
+
+concurrency:
+  group: refresh-assets
+  cancel-in-progress: false
+
+jobs:
+  refresh:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - name: Check out
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - name: Generate contribution snake
+        uses: Platane/snk/svg-only@d8f6715049803e982ee5ff501b6b9b7d5deeb09b # v3.5.0
+        with:
+          github_user_name: ${{ github.repository_owner }}
+          outputs: |
+            dist/github-snake.svg?color_snake=#3b5b7a&color_dots=#ebedf0,#b6e3dc,#6cc9bb,#2ea89a,#0f766e
+            dist/github-snake-dark.svg?color_snake=#9fd8f0&color_dots=#161b22,#0f3b3a,#13625c,#1f9488,#5eead4
+
+      - name: Generate activity card
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          PROFILE_USER: ${{ github.repository_owner }}
+        run: python3 scripts/build_stats.py dist
+
+      - name: Publish to output branch
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          set -euo pipefail
+          git clone --quiet --depth 1 --branch output \
+            "https://x-access-token:${GITHUB_TOKEN}@github.com/${GITHUB_REPOSITORY}.git" out
+          cp dist/github-snake.svg dist/github-snake-dark.svg dist/stats-dark.svg dist/stats-light.svg out/
+          cd out
+          git add -A
+          if git diff --cached --quiet; then
+            echo "Assets unchanged; nothing to publish."
+            exit 0
+          fi
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git commit --quiet -m "chore: refresh profile assets"
+          git push --quiet origin output

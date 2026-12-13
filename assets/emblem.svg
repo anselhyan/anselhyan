@@ -1,0 +1,16 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 400" width="400" height="400" role="img" aria-label="Ansel monogram emblem">
+  <title>Ansel monogram emblem</title>
+  <defs>
+    <radialGradient id="g" cx="200" cy="150" r="260" gradientUnits="userSpaceOnUse">
+      <stop offset="0" stop-color="#17303a"/><stop offset=".6" stop-color="#0b1016"/><stop offset="1" stop-color="#06080b"/>
+    </radialGradient>
+    <linearGradient id="a" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#e6f9f6"/><stop offset="1" stop-color="#5eead4"/>
+    </linearGradient>
+  </defs>
+  <rect width="400" height="400" fill="url(#g)"/>
+  <circle cx="200" cy="200" r="150" fill="none" stroke="#5eead4" stroke-opacity=".25" stroke-dasharray="3 10"/>
+  <path d="M200 70 L313 135 L313 265 L200 330 L87 265 L87 135 Z" fill="#0d1218" stroke="#5eead4" stroke-opacity=".7" stroke-width="3"/>
+  <path d="M150 262 L200 128 L250 262 M168 214 H232" fill="none" stroke="url(#a)" stroke-width="20" stroke-linejoin="miter" stroke-linecap="square"/>
+  <path d="M60 60 V40 H80 M340 40 H360 V60 M60 340 V360 H80 M340 360 H360 V340" fill="none" stroke="#5eead4" stroke-opacity=".6" stroke-width="3"/>
+</svg>

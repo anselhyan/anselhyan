@@ -1,0 +1,41 @@
+# Weekly: list PUBLIC repositories tagged with the `showcase` topic in README.md.
+# Private repositories are never read (the endpoint returns public repos only).
+name: Discover public projects
+
+on:
+  schedule:
+    - cron: "0 1 * * 1" # Monday 08:00 WIB
+  workflow_dispatch:
+
+permissions:
+  contents: write # commit README.md when the project list changes
+
+concurrency:
+  group: discover-projects
+  cancel-in-progress: false
+
+jobs:
+  discover:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - name: Check out
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+
+      - name: Update project list
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          PROFILE_USER: ${{ github.repository_owner }}
+        run: python3 scripts/discover_projects.py
+
+      - name: Commit if changed
+        run: |
+          set -euo pipefail
+          if git diff --quiet README.md; then
+            echo "Project list unchanged."
+            exit 0
+          fi
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git commit --quiet -am "chore: update public project list"
+          git push --quiet
