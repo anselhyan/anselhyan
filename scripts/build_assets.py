@@ -18,6 +18,7 @@ from functools import lru_cache
 from html import escape
 from pathlib import Path
 
+from michi import michi_svg
 from fontTools import subset
 from fontTools.ttLib import TTFont
 from fontTools.varLib import instancer
@@ -528,6 +529,7 @@ def main() -> None:
         for link in data["links"]:
             files[f'btn-{link["id"]}-{name}.svg'] = button(t, link)
         files[f"footer-{name}.svg"] = footer(t)
+        files[f"michi-{name}.svg"] = michi_svg(name, "peek")
     for old in OUT.glob("*.svg"):
         if old.name not in files:
             old.unlink()

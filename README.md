@@ -130,6 +130,15 @@ My approach is product-first: I define the problem, design the workflow, and bui
   <img src="assets/generated/interests-light.svg" width="100%" alt="Interests: AI and emerging tech, gaming and its businesses, software and automation, Bitcoin, design and entrepreneurship." />
 </picture>
 
+<p align="center">
+  <picture>
+    <source media="(prefers-color-scheme: dark)" srcset="assets/generated/michi-dark.svg" />
+    <img src="assets/generated/michi-light.svg" width="320" alt="Michi, a small fluffy white dog, peeking over a ledge with her crooked smile." />
+  </picture>
+  <br />
+  <sub>Meet Michi — my little sidekick. 🐾</sub>
+</p>
+
 <br />
 
 <picture>
