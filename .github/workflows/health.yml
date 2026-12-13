@@ -37,8 +37,9 @@ jobs:
             echo "| --- | --- | --- |"
           } >> "$GITHUB_STEP_SUMMARY"
           for wf in refresh-assets.yml discover-projects.yml quality.yml; do
-            read -r concl created < <(gh run list --workflow "$wf" --limit 1 \
-              --json conclusion,createdAt --jq '.[0] | "\(.conclusion // "none") \(.createdAt // "-")"' || echo "none -")
+            # latest *finished* run only; an in-progress run has no conclusion yet
+            read -r concl created < <(gh run list --workflow "$wf" --status completed --limit 1 \
+              --json conclusion,createdAt --jq '.[0] // {} | "\(.conclusion // "none") \(.createdAt // "-")"' || echo "none -")
             echo "| $wf | $created | $concl |" >> "$GITHUB_STEP_SUMMARY"
             if [ "$concl" != "success" ] && [ "$concl" != "none" ]; then
               echo "::error::$wf last run: $concl"; fail=1
