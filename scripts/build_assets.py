@@ -28,20 +28,25 @@ OUT = ROOT / "assets" / "generated"
 FONTS = {
     "display": ROOT / "assets" / "fonts" / "Cinzel-VF.woff2",
     "text": ROOT / "assets" / "fonts" / "PlusJakartaSans-VF.woff2",
+    "label": ROOT / "assets" / "fonts" / "Oswald-VF.woff2",
 }
-FAMILY = {"display": "AnselDisplay", "text": "AnselText"}
+FAMILY = {"display": "AnselDisplay", "text": "AnselText", "label": "AnselLabel"}
 FALLBACK = {
     "display": "Cinzel,'Trajan Pro',Georgia,'Times New Roman',serif",
     "text": "'Plus Jakarta Sans','Segoe UI',system-ui,-apple-system,Arial,sans-serif",
+    "label": "Oswald,'Arial Narrow','Roboto Condensed',sans-serif-condensed,sans-serif",
 }
 
 THEMES = {
-    "dark": dict(bg0="#0b0a0d", bg1="#141117", line="#2a2430", line2="#3a3240", text="#f2ede4",
-                 muted="#a8a097", dim="#6f6772", accent="#c9a45c", accent2="#e2c792", plum="#8e6bb8",
-                 chip="#16131a", chipline="#2e2734", ok="#7fbf95", glow=".10"),
-    "light": dict(bg0="#fdfaf4", bg1="#f3ede2", line="#e3dacb", line2="#d4c8b4", text="#1c1721",
-                  muted="#5d5560", dim="#8f8578", accent="#86621c", accent2="#765512", plum="#5b3f7a",
-                  chip="#f8f3ea", chipline="#ddd2bf", ok="#1b7444", glow=".08"),
+    # tokens from aiichiro.id: --bg, --panel, --panel2, --ink, --gold, --gold2, --merah, --maroon, --ungu
+    "dark": dict(bg0="#0b0a0d", bg1="#131116", line="#232027", line2="#322d36", text="#f2ede4",
+                 muted="#a49c98", dim="#6f6772", accent="#c9a45c", accent2="#e2c792", plum="#d79bff",
+                 red="#ff2e55", maroon="#8c1028", purple="#b026ff", chip="#17141b", chipline="#2a2530",
+                 ok="#6fd39a", glow=".22"),
+    "light": dict(bg0="#fffdf8", bg1="#f6f2ea", line="#e6dfd4", line2="#d6ccbe", text="#1c1721",
+                  muted="#5c5460", dim="#8f8578", accent="#86621c", accent2="#765512", plum="#7a1dc4",
+                  red="#c0153b", maroon="#a8173a", purple="#7a1dc4", chip="#fbf8f2", chipline="#e2d9cb",
+                  ok="#2a9d63", glow=".06"),
 }
 MOTION_OFF = "@media (prefers-reduced-motion:reduce){*{animation:none!important}}"
 
@@ -123,6 +128,8 @@ def svg(w: int, h: int, title: str, body: str, fonts: Fonts | None = None, style
 
 def text(fn: Fonts, x: float, y: float, s: str, kind: str, wght: int, size: float, fill: str,
          spacing: float = 0, anchor: str = "start", extra: str = "") -> str:
+    if kind == "text" and spacing >= 1 and s.upper() == s and any(c.isalpha() for c in s):
+        kind, wght, size = "label", 500, round(size * 1.12, 1)   # aiichiro.id style labels
     ls = f' letter-spacing="{spacing}"' if spacing else ""
     an = f' text-anchor="{anchor}"' if anchor != "start" else ""
     return (
@@ -135,12 +142,17 @@ def card_bg(t: dict, w: int, h: int, uid: str) -> str:
     return (
         f'<defs><linearGradient id="g{uid}" x1="0" y1="0" x2="1" y2="1">'
         f'<stop offset="0" stop-color="{t["bg0"]}"/><stop offset="1" stop-color="{t["bg1"]}"/></linearGradient>'
-        f'<radialGradient id="r{uid}" cx="{w*0.82:.0f}" cy="{-h*0.2:.0f}" r="{w*0.7:.0f}" gradientUnits="userSpaceOnUse">'
-        f'<stop offset="0" stop-color="{t["accent"]}" stop-opacity="{t["glow"]}"/>'
-        f'<stop offset="1" stop-color="{t["accent"]}" stop-opacity="0"/></radialGradient></defs>'
-        f'<rect x=".5" y=".5" width="{w-1}" height="{h-1}" rx="16" fill="url(#g{uid})" stroke="{t["line"]}"/>'
-        f'<rect x=".5" y=".5" width="{w-1}" height="{h-1}" rx="16" fill="url(#r{uid})"/>'
-        f'<rect x="8.5" y="8.5" width="{w-17}" height="{h-17}" rx="11" fill="none" stroke="{t["accent"]}" stroke-opacity=".16"/>'
+        f'<radialGradient id="m{uid}" cx="0" cy="{h*0.15:.0f}" r="{w*0.55:.0f}" gradientUnits="userSpaceOnUse">'
+        f'<stop offset="0" stop-color="{t["maroon"]}" stop-opacity="{t["glow"]}"/>'
+        f'<stop offset="1" stop-color="{t["maroon"]}" stop-opacity="0"/></radialGradient>'
+        f'<radialGradient id="u{uid}" cx="{w}" cy="{h}" r="{w*0.6:.0f}" gradientUnits="userSpaceOnUse">'
+        f'<stop offset="0" stop-color="{t["purple"]}" stop-opacity="{float(t["glow"])*0.8:.2f}"/>'
+        f'<stop offset="1" stop-color="{t["purple"]}" stop-opacity="0"/></radialGradient></defs>'
+        f'<rect x=".5" y=".5" width="{w-1}" height="{h-1}" rx="4" fill="url(#g{uid})" stroke="{t["line2"]}"/>'
+        f'<rect x=".5" y=".5" width="{w-1}" height="{h-1}" rx="4" fill="url(#m{uid})"/>'
+        f'<rect x=".5" y=".5" width="{w-1}" height="{h-1}" rx="4" fill="url(#u{uid})"/>'
+        f'<path d="M1 18 V1 H18" fill="none" stroke="{t["red"]}" stroke-width="2.4"/>'
+        f'<path d="M{w-18} {h-1} H{w-1} V{h-18}" fill="none" stroke="{t["purple"]}" stroke-width="2.4"/>'
     )
 
 
@@ -150,7 +162,7 @@ def chip(fn: Fonts, t: dict, x: float, y: float, label: str, size: float = 15,
     w = tw + pad * 2 + (14 if dot else 0)
     h = size * 2.1
     out = (
-        f'<rect x="{x:.1f}" y="{y:.1f}" width="{w:.1f}" height="{h:.1f}" rx="{h/2:.1f}" '
+        f'<rect x="{x:.1f}" y="{y:.1f}" width="{w:.1f}" height="{h:.1f}" rx="3" '
         f'fill="{t["chip"]}" stroke="{t["chipline"]}"/>'
     )
     if dot:
@@ -207,10 +219,10 @@ def banner(data: dict) -> str:
         f'<linearGradient id="bg" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#08070a"/>'
         f'<stop offset=".6" stop-color="#0d0b10"/><stop offset="1" stop-color="#121016"/></linearGradient>'
         '<radialGradient id="warm" cx="1010" cy="200" r="330" gradientUnits="userSpaceOnUse">'
-        '<stop offset="0" stop-color="#c9a45c" stop-opacity=".16"/><stop offset=".55" stop-color="#6b4f8a" stop-opacity=".06"/>'
+        '<stop offset="0" stop-color="#b026ff" stop-opacity=".16"/><stop offset=".55" stop-color="#3a1f5c" stop-opacity=".10"/>'
         '<stop offset="1" stop-color="#0b0a0d" stop-opacity="0"/></radialGradient>'
-        '<radialGradient id="plum" cx="120" cy="-40" r="520" gradientUnits="userSpaceOnUse">'
-        '<stop offset="0" stop-color="#8e6bb8" stop-opacity=".10"/><stop offset="1" stop-color="#8e6bb8" stop-opacity="0"/></radialGradient>'
+        '<radialGradient id="plum" cx="60" cy="120" r="620" gradientUnits="userSpaceOnUse">'
+        '<stop offset="0" stop-color="#8c1028" stop-opacity=".30"/><stop offset="1" stop-color="#8c1028" stop-opacity="0"/></radialGradient>'
         '<linearGradient id="fadeL" x1="720" y1="0" x2="980" y2="0" gradientUnits="userSpaceOnUse">'
         '<stop offset="0" stop-color="#0b0a0d"/><stop offset="1" stop-color="#0b0a0d" stop-opacity="0"/></linearGradient>'
         '<linearGradient id="fadeB" x1="0" y1="300" x2="0" y2="440" gradientUnits="userSpaceOnUse">'
@@ -232,7 +244,7 @@ def banner(data: dict) -> str:
         '<feFuncB type="linear" slope=".80"/></feComponentTransfer></filter>'
         '<filter id="grain" x="0" y="0" width="100%" height="100%"><feTurbulence type="fractalNoise" baseFrequency=".85" numOctaves="2" stitchTiles="stitch"/>'
         '<feColorMatrix values="0 0 0 0 .8  0 0 0 0 .7  0 0 0 0 .5  0 0 0 .05 0"/></filter>'
-        '<clipPath id="frame"><rect width="1280" height="440" rx="18"/></clipPath>'
+        '<clipPath id="frame"><rect width="1280" height="440" rx="6"/></clipPath>'
         "</defs>"
         '<g clip-path="url(#frame)">'
         '<rect width="1280" height="440" fill="url(#bg)"/>'
@@ -256,8 +268,9 @@ def banner(data: dict) -> str:
     x0 = 88
     body += '<g class="in">'
     body += text(fn, x0, 132, b["kicker"], "text", 600, 13, t["accent"], spacing=5)
-    body += f'<path d="M{x0} 156 h56" stroke="{t["accent"]}" stroke-width="1.4"/>'
-    body += diamond(x0 + 66, 156, 3.2, t["accent"])
+    body += (f'<defs><linearGradient id="kb" x1="{x0}" x2="{x0+120}" y1="0" y2="0" gradientUnits="userSpaceOnUse">'
+             f'<stop offset="0" stop-color="#ff2e55"/><stop offset="1" stop-color="#e2c792"/></linearGradient></defs>'
+             f'<path d="M{x0} 156 h120" stroke="url(#kb)" stroke-width="2.4"/>')
     body += "</g>"
     body += '<g class="in2">'
     body += text(fn, x0 - 6, 262, b["name"], "display", 600, name_size, "url(#nameG)", spacing=name_sp)
@@ -272,8 +285,9 @@ def banner(data: dict) -> str:
     body += (
         '<rect width="1280" height="440" filter="url(#grain)"/>'
         '</g>'
-        '<rect x="14.5" y="14.5" width="1251" height="411" rx="12" fill="none" stroke="#c9a45c" stroke-opacity=".22"/>'
-        '<rect x=".5" y=".5" width="1279" height="439" rx="18" fill="none" stroke="#2a2430"/>'
+        '<rect x=".5" y=".5" width="1279" height="439" rx="6" fill="none" stroke="#322d36"/>'
+        '<path d="M1 34 V1 H34" fill="none" stroke="#ff2e55" stroke-width="3"/>'
+        '<path d="M1246 439 H1279 V406" fill="none" stroke="#b026ff" stroke-width="3"/>'
     )
     style = (
         ".in{animation:up 1.4s cubic-bezier(.2,.7,.2,1) both}.in2{animation:up 1.6s cubic-bezier(.2,.7,.2,1) .15s both}"
@@ -295,13 +309,14 @@ def header(t: dict, sec: dict) -> str:
     x0 = 52
     ls = x0 + tw + 26
     body = (
-        text(fn, 0, 42, sec["code"], "display", 600, 16, t["accent"], spacing=1)
-        + f'<path d="M30 37 h12" stroke="{t["accent"]}" stroke-opacity=".6"/>'
+        text(fn, 0, 42, sec["code"], "display", 600, 16, t["red"], spacing=1)
+        + f'<path d="M30 37 h12" stroke="{t["red"]}" stroke-opacity=".7"/>'
         + text(fn, x0, 43, title, "display", 600, 28, t["text"], spacing=6)
         + f'<defs><linearGradient id="hl" x1="{ls:.0f}" y1="0" x2="{w}" y2="0" gradientUnits="userSpaceOnUse">'
-          f'<stop offset="0" stop-color="{t["accent"]}" stop-opacity=".7"/><stop offset="1" stop-color="{t["accent"]}" stop-opacity="0"/></linearGradient></defs>'
+          f'<stop offset="0" stop-color="{t["red"]}" stop-opacity=".8"/><stop offset=".45" stop-color="{t["purple"]}" stop-opacity=".45"/>'
+          f'<stop offset="1" stop-color="{t["purple"]}" stop-opacity="0"/></linearGradient></defs>'
         + f'<path d="M{ls:.0f} 34 H{w}" stroke="url(#hl)" stroke-width="1"/>'
-        + diamond(ls, 34, 3.4, t["accent"])
+        + diamond(ls, 34, 3.4, t["red"])
     )
     return svg(w, h, f'{sec["code"]} — {sec["title"]}', body, fn)
 
@@ -342,9 +357,11 @@ def journey(t: dict, steps: list[dict]) -> str:
     gap = (right - left) / (n - 1)
     y = 80
     body = card_bg(t, w, h, "j")
-    body += f'<path d="M{left} {y} H{right}" stroke="{t["line2"]}" stroke-width="1.2"/>'
+    body += (f'<defs><linearGradient id="prog" x1="{left}" x2="{right}" y1="0" y2="0" gradientUnits="userSpaceOnUse">'
+             f'<stop offset="0" stop-color="{t["red"]}"/><stop offset="1" stop-color="{t["accent2"]}"/></linearGradient></defs>')
+    body += f'<path d="M{left} {y} H{right}" stroke="url(#prog)" stroke-width="2.4" stroke-opacity=".9"/>'
     body += (
-        f'<path class="flow" d="M{left} {y} H{right}" stroke="{t["accent"]}" stroke-width="1.6" '
+        f'<path class="flow" d="M{left} {y} H{right}" stroke="#fff" stroke-opacity=".55" stroke-width="2.4" '
         f'stroke-dasharray="60 {right-left}" stroke-linecap="round"/>'
     )
     for i, s in enumerate(steps):
@@ -499,7 +516,7 @@ def toolkit_panel(t: dict, groups: list[dict], icons: dict) -> str:
             tx, ty = cx + k * (tile + tgap), cy + 26
             body += (
                 f'<g><title>{e(ic["title"])}</title>'
-                f'<rect x="{tx:.0f}" y="{ty:.0f}" width="{tile}" height="{tile}" rx="12" fill="{t["chip"]}" stroke="{t["chipline"]}"/>'
+                f'<rect x="{tx:.0f}" y="{ty:.0f}" width="{tile}" height="{tile}" rx="6" fill="{t["chip"]}" stroke="{t["chipline"]}"/>'
                 f'<g transform="translate({tx + 13:.0f} {ty + 13:.0f}) scale({24/24})">'
                 f'<path d="{ic["path"]}" fill="{_ink(ic["hex"], t)}"/></g></g>'
             )
@@ -529,7 +546,7 @@ def interests_panel(t: dict, items: list[dict]) -> str:
     body = card_bg(t, w, h, "i")
     for i, it in enumerate(items):
         x = 48 + i * (tile + 12)
-        body += f'<rect x="{x:.0f}" y="30" width="{tile:.0f}" height="{h-60}" rx="10" fill="{t["chip"]}" stroke="{t["chipline"]}"/>'
+        body += f'<rect x="{x:.0f}" y="30" width="{tile:.0f}" height="{h-60}" rx="4" fill="{t["chip"]}" stroke="{t["chipline"]}"/>'
         body += (
             f'<g transform="translate({x+tile/2:.0f} 72)" fill="none" stroke="{t["accent"]}" stroke-width="1.5" '
             f'stroke-linecap="round" stroke-linejoin="round">{ICONS[it["icon"]]}</g>'
@@ -563,7 +580,8 @@ def button(t: dict, link: dict) -> str:
     h = 46
     icon = BTN_ICON["github" if link["id"] == "github" else "web"].replace("CURRENT", t["accent"])
     body = (
-        f'<rect x=".75" y=".75" width="{w-1.5}" height="{h-1.5}" rx="23" fill="{t["chip"]}" stroke="{t["chipline"]}" stroke-width="1.5"/>'
+        f'<rect x=".75" y=".75" width="{w-1.5}" height="{h-1.5}" rx="3" fill="{t["chip"]}" stroke="{t["chipline"]}" stroke-width="1.5"/>'
+        f'<path d="M1 10 V1 H10" fill="none" stroke="{t["red"]}" stroke-width="2"/>'
         f'<g transform="translate(27 23)" fill="none" stroke="{t["accent"]}" stroke-width="1.5">{icon}</g>'
         + text(fn, 48, 28, label, "text", 600, size, t["text"], spacing=0.4)
         + text(fn, w - 18, 28, "↗", "text", 500, 13, t["accent"], anchor="end")

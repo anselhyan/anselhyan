@@ -173,18 +173,21 @@ def card(t: dict, s: dict) -> str:
     line = _smooth(pts, y0, y1)
     body += (
         f'<defs><linearGradient id="area" x1="0" y1="{y0}" x2="0" y2="{y1}" gradientUnits="userSpaceOnUse">'
-        f'<stop offset="0" stop-color="{t["accent"]}" stop-opacity=".38"/><stop offset="1" stop-color="{t["accent"]}" stop-opacity="0"/>'
-        f'</linearGradient></defs>'
+        f'<stop offset="0" stop-color="{t["purple"]}" stop-opacity=".34"/><stop offset="1" stop-color="{t["purple"]}" stop-opacity="0"/>'
+        f'</linearGradient><linearGradient id="ln" x1="{x0}" x2="{x1}" y1="0" y2="0" gradientUnits="userSpaceOnUse">'
+        f'<stop offset="0" stop-color="{t["red"]}"/><stop offset="1" stop-color="{t["accent2"]}"/></linearGradient></defs>'
         f'<path d="{line} L{x1} {y1} L{x0} {y1} Z" fill="url(#area)"/>'
-        f'<path class="draw" d="{line}" fill="none" stroke="{t["accent"]}" stroke-width="2.2" stroke-linejoin="round" pathLength="1"/>'
+        f'<path class="draw" d="{line}" fill="none" stroke="url(#ln)" stroke-width="2.4" stroke-linejoin="round" pathLength="1"/>'
     )
     for (px_, py_), (m, v) in zip(pts, months):
-        body += f'<circle cx="{px_:.1f}" cy="{py_:.1f}" r="{3.2 if v else 2.2}" fill="{t["bg0"]}" stroke="{t["accent"]}" stroke-width="1.6"/>'
+        body += f'<circle cx="{px_:.1f}" cy="{py_:.1f}" r="{3.2 if v else 2.2}" fill="{t["bg0"]}" stroke="{t["accent2"] if v else t["dim"]}" stroke-width="1.6"/>'
         body += text(fn, px_, y1 + 22, m.upper(), "text", 600, 9.5, t["dim"], spacing=1.2, anchor="middle")
     body += f'<path d="M48 376 H{w-48}" stroke="{t["line"]}"/>'
 
     # --- row 3 left: weekday bars
     body += text(fn, 48, 410, "MOST ACTIVE DAYS", "text", 600, 11, t["accent"], spacing=2.2)
+    body += (f'<defs><linearGradient id="bar" x1="0" y1="1" x2="0" y2="0">'
+             f'<stop offset="0" stop-color="{t["red"]}"/><stop offset="1" stop-color="{t["accent2"]}"/></linearGradient></defs>')
     wd = s["weekdays"]
     wpeak = max(wd) or 1
     bx, by, bh_max, bw = 64, 580, 120, 34
@@ -193,7 +196,7 @@ def card(t: dict, s: dict) -> str:
         hh = 4 if v == 0 else 10 + (bh_max - 10) * v / wpeak
         top = v == wpeak and v > 0
         body += (f'<rect x="{x}" y="{by-hh:.1f}" width="{bw}" height="{hh:.1f}" rx="5" '
-                 f'fill="{t["accent"] if top else t["line2"]}" fill-opacity="{1 if top else .85}"/>')
+                 f'fill="{"url(#bar)" if top else t["line2"]}" fill-opacity="{1 if top else .85}"/>')
         body += text(fn, x + bw / 2, by + 20, lbl, "text", 600, 9.5, t["accent"] if top else t["dim"], spacing=1, anchor="middle")
     body += f'<path d="M{w/2+8:.0f} 400 V610" stroke="{t["line"]}"/>'
 
@@ -202,7 +205,7 @@ def card(t: dict, s: dict) -> str:
     body += text(fn, rx0, 410, "CONTRIBUTION MIX", "text", 600, 11, t["accent"], spacing=2.2)
     mix = [(k, v) for k, v in s["mix"] if v > 0]
     total = sum(v for _, v in mix)
-    pal = [t["accent"], t["accent2"], t["plum"], t["ok"], t["muted"], t["dim"]]
+    pal = [t["red"], t["accent"], t["purple"], t["plum"], t["ok"], t["muted"]]
     ccx, ccy, r = rx0 + 78, 510, 62
     circ = 2 * 3.14159265 * r
     body += f'<circle cx="{ccx}" cy="{ccy}" r="{r}" fill="none" stroke="{t["line"]}" stroke-width="16"/>'
