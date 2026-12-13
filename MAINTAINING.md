@@ -12,6 +12,7 @@ point into, a private repository.
 | `data/profile.json` | Content for every generated graphic | Yes |
 | `assets/banner.svg` | Hero banner, generated (text from `data/profile.json` → `banner`) | **No** — regenerate |
 | `assets/src/axel-o6-bust.webp` | Axel portrait used in the banner (Aiichiro character, outfit O6) | Replace to change the art |
+| `assets/src/michi.webp` | Michi illustration (owner-supplied, background removed); eye/tag positions in `scripts/michi.py` | Replace + update `EYES`/`TAG` |
 | `assets/fonts/` | Cinzel + Plus Jakarta Sans (OFL), subset into every SVG | No |
 | `assets/emblem.svg` | Optional monogram avatar (not applied to the account) | Optional |
 | `assets/generated/` | Themed SVGs built from `data/profile.json` | **No** — regenerate |

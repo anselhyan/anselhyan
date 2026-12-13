@@ -133,7 +133,7 @@ My approach is product-first: I define the problem, design the workflow, and bui
 <p align="center">
   <picture>
     <source media="(prefers-color-scheme: dark)" srcset="assets/generated/michi-dark.svg" />
-    <img src="assets/generated/michi-light.svg" width="320" alt="Michi, a small fluffy white dog, peeking over a ledge with her crooked smile." />
+    <img src="assets/generated/michi-light.svg" width="300" alt="Michi, a small fluffy white dog with a gold tag, peeking up with her crooked smile." />
   </picture>
   <br />
   <sub>Meet Michi — my little sidekick. 🐾</sub>
