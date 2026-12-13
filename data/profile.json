@@ -1,7 +1,16 @@
 {
   "user": "anselhyan",
+  "banner": {
+    "name": "ANSEL",
+    "kicker": "FOUNDER  ·  BUILDER",
+    "headline": "Founder & Builder · Design, AI & Business",
+    "subline": "Building practical products where design, business and automation meet.",
+    "footer_left": "GITHUB.COM/ANSELHYAN",
+    "footer_right": "DESIGN  ·  AI  ·  BUSINESS",
+    "alt": "Ansel — Founder & Builder · Design, AI & Business. Illustrated portrait of Axel, an anime-style character in a black suit and white turtleneck, in low warm light."
+  },
   "taglines": [
-    "Design → digital business → software",
+    "Design, digital business, software",
     "Building operations software for real teams",
     "Automating the busywork with n8n & AI tools",
     "Product-first. Shipping and learning daily."

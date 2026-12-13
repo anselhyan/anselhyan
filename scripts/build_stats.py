@@ -21,7 +21,7 @@ from datetime import date, datetime, timezone
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
-from build_assets import MONO, SANS, THEMES, card_bg, e, svg  # noqa: E402
+from build_assets import THEMES, Fonts, card_bg, svg, text  # noqa: E402
 
 QUERY = """
 query($login: String!) {
@@ -87,7 +87,8 @@ def summarize(user: dict) -> dict:
 
 
 def card(t: dict, s: dict) -> str:
-    w, h = 900, 250
+    fn = Fonts()
+    w, h = 900, 256
     body = card_bg(t, w, h, "st")
     tiles = [
         (f'{s["total"]:,}', "contributions"),
@@ -96,37 +97,30 @@ def card(t: dict, s: dict) -> str:
         (str(s["longest"]), "best streak"),
         (str(s["repos"]), "public repos"),
     ]
-    tw = (w - 80) / len(tiles)
+    tw = (w - 96) / len(tiles)
     for i, (v, label) in enumerate(tiles):
-        x = 40 + i * tw
+        x = 48 + i * tw
         if i:
-            body += f'<path d="M{x:.0f} 44 V108" stroke="{t["line"]}"/>'
-        body += (
-            f'<text x="{x + tw/2:.0f}" y="84" text-anchor="middle" font-family="{SANS}" font-size="34" '
-            f'font-weight="800" fill="{t["text"]}">{e(v)}</text>'
-            f'<text x="{x + tw/2:.0f}" y="108" text-anchor="middle" font-family="{MONO}" font-size="11.5" '
-            f'letter-spacing="1" fill="{t["muted"]}">{e(label.upper())}</text>'
-        )
-    # weekly bars, last 26 weeks
+            body += f'<path d="M{x:.0f} 50 V112" stroke="{t["line"]}"/>'
+        body += text(fn, x + tw / 2, 88, v, "display", 600, 34, t["text"], anchor="middle")
+        body += text(fn, x + tw / 2, 112, label.upper(), "text", 600, 10.5, t["muted"], spacing=1.8, anchor="middle")
     weeks = s["weeks"] or [0]
     peak = max(weeks) or 1
-    bx0, bx1, by = 40, w - 40, 210
+    bx0, bx1, by = 48, w - 48, 214
     bw = (bx1 - bx0) / len(weeks)
-    body += f'<text x="40" y="142" font-family="{MONO}" font-size="11" letter-spacing="2" fill="{t["accent"]}">LAST 12 MONTHS  ·  WEEKLY, LAST 26 WEEKS</text>'
+    body += text(fn, 48, 148, "LAST 12 MONTHS  ·  WEEKLY, LAST 26 WEEKS", "text", 600, 10.5, t["accent"], spacing=2.2)
+    body += text(fn, w - 48, 148, f'ON GITHUB SINCE {s["since"]}  ·  UPDATED {s["updated"]}', "text", 500, 10.5,
+                 t["dim"], spacing=1.4, anchor="end")
     body += f'<path d="M{bx0} {by} H{bx1}" stroke="{t["line2"]}"/>'
     for i, v in enumerate(weeks):
-        bh = 4 if v == 0 else 6 + 50 * v / peak
+        bh = 3 if v == 0 else 6 + 44 * v / peak
         body += (
-            f'<rect x="{bx0 + i*bw + 2:.1f}" y="{by - bh:.1f}" width="{bw - 4:.1f}" height="{bh:.1f}" rx="2" '
-            f'fill="{t["accent"] if v else t["line2"]}" fill-opacity="{0.35 + 0.65 * v / peak if v else 1:.2f}"/>'
+            f'<rect x="{bx0 + i*bw + 3:.1f}" y="{by - bh:.1f}" width="{bw - 6:.1f}" height="{bh:.1f}" rx="1.5" '
+            f'fill="{t["accent"] if v else t["line2"]}" fill-opacity="{0.4 + 0.6 * v / peak if v else 1:.2f}"/>'
         )
-    body += (
-        f'<text x="{w-40}" y="142" text-anchor="end" font-family="{MONO}" font-size="11" letter-spacing="1" '
-        f'fill="{t["dim"]}">ON GITHUB SINCE {e(s["since"])} · UPDATED {e(s["updated"])}</text>'
-    )
     title = (f'GitHub activity: {s["total"]} contributions in the last 12 months, {s["active"]} active days, '
-             f'current streak {s["current"]}, longest streak {s["longest"]}, {s["repos"]} public repositories')
-    return svg(w, h, title, body)
+             f'current streak {s["current"]}, best streak {s["longest"]}, {s["repos"]} public repositories')
+    return svg(w, h, title, body, fn)
 
 
 def main() -> None:

@@ -1,13 +1,13 @@
 <!-- Profile README for github.com/anselhyan. Edit guide: MAINTAINING.md -->
 
 <p align="center">
-  <img src="assets/banner.svg" width="100%" alt="Ansel — Founder &amp; Builder · Design, AI &amp; Business" />
+  <img src="assets/banner.svg" width="100%" alt="Ansel — Founder &amp; Builder · Design, AI &amp; Business. Illustrated portrait of Axel in a black suit and white turtleneck." />
 </p>
 
 <p align="center">
   <picture>
-    <source media="(prefers-color-scheme: dark)" srcset="assets/generated/typing-dark.svg" />
-    <img src="assets/generated/typing-light.svg" width="100%" alt="Design → digital business → software. Building operations software for real teams. Automating the busywork with n8n and AI tools. Product-first, shipping and learning daily." />
+    <source media="(prefers-color-scheme: dark)" srcset="assets/generated/tagline-dark.svg" />
+    <img src="assets/generated/tagline-light.svg" width="100%" alt="Design, digital business, software. Building operations software for real teams. Automating the busywork with n8n and AI tools. Product-first, shipping and learning daily." />
   </picture>
 </p>
 

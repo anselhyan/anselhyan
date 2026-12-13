@@ -22,11 +22,17 @@ jobs:
         with:
           persist-credentials: false
 
+      - name: Set up Python
+        uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
+        with:
+          python-version: "3.12"
+
       - name: Generated assets are up to date
         run: |
+          python3 -m pip install --quiet --requirement requirements.txt
           python3 scripts/build_assets.py
-          git diff --exit-code -- assets/generated || {
-            echo "::error::assets/generated is stale. Run 'python scripts/build_assets.py' and commit."; exit 1; }
+          git diff --exit-code -- assets/generated assets/banner.svg || {
+            echo "::error::assets/generated or assets/banner.svg is stale. Run 'python scripts/build_assets.py' and commit."; exit 1; }
 
       - name: README references, SVG sanity, leak patterns
         run: python3 scripts/check_readme.py

@@ -30,8 +30,16 @@ jobs:
         with:
           github_user_name: ${{ github.repository_owner }}
           outputs: |
-            dist/github-snake.svg?color_snake=#3b5b7a&color_dots=#ebedf0,#b6e3dc,#6cc9bb,#2ea89a,#0f766e
-            dist/github-snake-dark.svg?color_snake=#9fd8f0&color_dots=#161b22,#0f3b3a,#13625c,#1f9488,#5eead4
+            dist/github-snake.svg?color_snake=#1c1721&color_dots=#efe8db,#e2cfa3,#cfae6a,#a8843a,#765512
+            dist/github-snake-dark.svg?color_snake=#f2ede4&color_dots=#16131a,#3a2f1d,#6b5528,#a8843a,#e2c792
+
+      - name: Set up Python
+        uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
+        with:
+          python-version: "3.12"
+
+      - name: Install font tooling
+        run: python3 -m pip install --quiet --requirement requirements.txt
 
       - name: Generate activity card
         env:

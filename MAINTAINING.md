@@ -10,7 +10,9 @@ point into, a private repository.
 | --- | --- | --- |
 | `README.md` | The profile page itself (text + image layout) | Yes |
 | `data/profile.json` | Content for every generated graphic | Yes |
-| `assets/banner.svg` | Hand-drawn hero banner (original character) | Yes, carefully |
+| `assets/banner.svg` | Hero banner, generated (text from `data/profile.json` → `banner`) | **No** — regenerate |
+| `assets/src/axel-o6-bust.webp` | Axel portrait used in the banner (Aiichiro character, outfit O6) | Replace to change the art |
+| `assets/fonts/` | Cinzel + Plus Jakarta Sans (OFL), subset into every SVG | No |
 | `assets/emblem.svg` | Optional monogram avatar (not applied to the account) | Optional |
 | `assets/generated/` | Themed SVGs built from `data/profile.json` | **No** — regenerate |
 | `scripts/` | Asset generator, stats card, project discovery, quality gate | Rarely |
@@ -22,11 +24,16 @@ point into, a private repository.
 **Change taglines, journey, toolkit, interests or links shown in graphics**
 
 1. Edit `data/profile.json`.
-2. Run `python scripts/build_assets.py` (standard library only).
-3. Commit `data/profile.json` and `assets/generated/`. The *Quality* workflow fails
+2. Run `pip install -r requirements.txt` once, then `python scripts/build_assets.py`.
+3. Commit `data/profile.json`, `assets/banner.svg` and `assets/generated/`. The *Quality* workflow fails
    if the generated files are out of date.
 
 **Change About / Journey / project descriptions** — edit the text in `README.md`.
+
+**Design system** — warm black `#0b0a0d`, ivory `#f2ede4`, champagne gold `#c9a45c` and a
+restrained plum `#8e6bb8` (light theme: cream `#fdfaf4`, ink `#1c1721`, gold `#86621c`), taken from
+aiichiro.id. Display type Cinzel, text Plus Jakarta Sans. Colours live in `THEMES` in
+`scripts/build_assets.py`; keep neon, glow and flashing effects out.
 
 **Add a featured project card**
 
